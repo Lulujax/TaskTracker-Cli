@@ -6,5 +6,4 @@ func main() {
 
 	fmt.Println("Hola main")
 
-	imprimircli()
 }
