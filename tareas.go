@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
 
 const (
 	Completada   = "Completada"
@@ -14,9 +18,23 @@ type Tarea struct {
 	Estado string
 }
 
-func NuevaTarea(Nombre string, ID int) Tarea {
+func validarNombre(nombre string) (string, error) {
+	nombreLimpio := strings.TrimSpace(nombre)
+	if nombreLimpio == "" {
+		return "", errors.New("el nombre de la tarea no puede estar vacío")
+	}
+	return nombreLimpio, nil
+}
 
-	return Tarea{Nombre: Nombre, ID: ID, Estado: NoCompletada}
+func NuevaTarea(Nombre string, ID int) (Tarea, error) {
+	nombreLimpio, err := validarNombre(Nombre)
+	if err != nil {
+		return Tarea{}, err
+	}
+	if ID <= 0 {
+		return Tarea{}, errors.New("el id de la tarea debe ser mayor que cero")
+	}
+	return Tarea{Nombre: nombreLimpio, ID: ID, Estado: NoCompletada}, nil
 }
 
 func (t Tarea) imprimirTarea() {
@@ -38,6 +56,11 @@ func (t *Tarea) PausarTarea() {
 	t.Estado = NoCompletada
 }
 
-func (t *Tarea) CambiarNombreTarea(NuevoNombre string) {
-	t.Nombre = NuevoNombre
+func (t *Tarea) CambiarNombreTarea(NuevoNombre string) error {
+	nombreLimpio, err := validarNombre(NuevoNombre)
+	if err != nil {
+		return err
+	}
+	t.Nombre = nombreLimpio
+	return nil
 }

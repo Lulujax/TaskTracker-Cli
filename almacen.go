@@ -2,8 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 )
+
+const ArchivoTareas = "Tareas.json"
 
 type Almacen struct {
 	UltimoID int
@@ -50,15 +53,27 @@ func (a Almacen) Filtro(Estado string) []Tarea {
 	return TareasFiltradas
 }
 
-func (a Almacen) Guardar() {
-	datos, _ := json.MarshalIndent(a, "", "  ")
-	os.WriteFile("Tareas.json", datos, 0644)
+func (a Almacen) Guardar() error {
+	datos, err := json.MarshalIndent(a, "", "  ")
+	if err != nil {
+		return errors.New("no se pudieron preparar las tareas para guardarlas")
+	}
+	if err := os.WriteFile(ArchivoTareas, datos, 0644); err != nil {
+		return errors.New("no se pudo escribir el archivo " + ArchivoTareas)
+	}
+	return nil
 }
 
-func (a *Almacen) Cargar() {
-	datos, err := os.ReadFile("Tareas.json")
-	if err != nil {
-		return
+func (a *Almacen) Cargar() error {
+	datos, err := os.ReadFile(ArchivoTareas)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
 	}
-	json.Unmarshal(datos, a)
+	if err != nil {
+		return errors.New("no se pudo leer el archivo " + ArchivoTareas)
+	}
+	if err := json.Unmarshal(datos, a); err != nil {
+		return errors.New("el archivo " + ArchivoTareas + " está dañado")
+	}
+	return nil
 }

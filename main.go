@@ -1,9 +1,8 @@
 package main
 
-import "fmt"
+import "os"
 
 func main() {
-
-	fmt.Println("Hola main")
-
+	c := CLI{}
+	c.Ejecutar(os.Args[1:])
 }
